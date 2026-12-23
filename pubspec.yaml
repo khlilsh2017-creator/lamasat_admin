@@ -1,0 +1,28 @@
+name: lamasat_admin
+description: "إدارة لمسات منزلية — لوحة التحكم والطلبات والمنتجات"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  webview_flutter: ^4.8.0
+  webview_flutter_android: ^3.16.4
+  file_picker: ^8.0.5
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - app_icon.png
+    - assets/logo.png

@@ -1,0 +1,122 @@
+name: Build Lamasat Admin APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Create Android platform files
+        run: |
+          flutter create . --platforms android --org com.lamasat.admin --project-name lamasat_admin
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Brand as Lamasat Admin + Permissions + Icons
+        run: |
+          sed -i 's/android:label=".*"/android:label="إدارة لمسات"/' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml || sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.ACCESS_NETWORK_STATE' android/app/src/main/AndroidManifest.xml || sed -i 's|<application|<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.CAMERA' android/app/src/main/AndroidManifest.xml || sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.READ_MEDIA_IMAGES' android/app/src/main/AndroidManifest.xml || sed -i 's|<application|<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/' android/app/build.gradle || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/' android/app/build.gradle || true
+
+          if [ -d "assets/icons" ]; then
+            mkdir -p android/app/src/main/res/mipmap-mdpi                      android/app/src/main/res/mipmap-hdpi                      android/app/src/main/res/mipmap-xhdpi                      android/app/src/main/res/mipmap-xxhdpi                      android/app/src/main/res/mipmap-xxxhdpi                      android/app/src/main/res/mipmap-anydpi-v26                      android/app/src/main/res/drawable-xxxhdpi                      android/app/src/main/res/values
+            cp assets/icons/ic_launcher_mdpi.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png || true
+            cp assets/icons/ic_launcher_hdpi.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png || true
+            cp assets/icons/ic_launcher_xhdpi.png android/app/src/main/res/mipmap-xhdpi/ic_launcher.png || true
+            cp assets/icons/ic_launcher_xxhdpi.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
+            cp assets/icons/ic_launcher_xxxhdpi.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
+            cp assets/icons/ic_launcher_foreground.png android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png || true
+            cat << 'XMLEOF' > android/app/src/main/res/values/ic_launcher_background.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#FFFFFF</color>
+          </resources>
+          XMLEOF
+            cat << 'XMLEOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          XMLEOF
+          fi
+
+      - name: Build Android APK
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lamasat-admin-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Prepare GitHub Pages download page
+        run: |
+          mkdir -p _site
+          cp build/app/outputs/flutter-apk/app-release.apk _site/lamasat-admin.apk
+          cat << 'HTMLEOF' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="ar" dir="rtl">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>تحميل تطبيق إدارة لمسات منزلية</title>
+            <style>
+              body { font-family: Tahoma, Arial, sans-serif; background: #f4f6fa; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+              .card { background: #fff; padding: 32px; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(16,64,128,0.1); max-width: 380px; width: 90%; }
+              h1 { color: #104080; font-size: 22px; margin-bottom: 10px; }
+              p { color: #64748b; font-size: 14px; margin-bottom: 24px; }
+              a { display: inline-block; background: #f08010; color: #fff; text-decoration: none; font-weight: bold; padding: 14px 28px; border-radius: 12px; font-size: 16px; }
+            </style>
+          </head>
+          <body>
+            <div class="card">
+              <h1>تطبيق إدارة لمسات منزلية</h1>
+              <p>اضغط لتحميل أحدث نسخة من تطبيق لوحة الإدارة لأجهزة أندرويد</p>
+              <a href="lamasat-admin.apk" download>تحميل التطبيق (APK)</a>
+            </div>
+          </body>
+          </html>
+          HTMLEOF
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
