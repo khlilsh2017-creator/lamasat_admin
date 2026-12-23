@@ -56,17 +56,25 @@ class AdminWebShell extends StatefulWidget {
 
 class _AdminWebShellState extends State<AdminWebShell> {
   static const String _baseUrl = 'https://ibnalmukhtar.com';
-  static const String _homeUrl = '$_baseUrl/admin.html';
+  // فتح مباشر على شاشة الإدارة (الطلبات) بدلاً من شاشة الدخول المتكررة
+  static const String _homeUrl = '$_baseUrl/orders.html';
 
   late final WebViewController _controller;
-  bool _isLoading = true;
-  bool _hasError = false;
-  int _progress = 0;
+  late final Widget _webView;
+  final ValueNotifier<int> _progress = ValueNotifier<int>(0);
+  final ValueNotifier<bool> _hasError = ValueNotifier<bool>(false);
 
   @override
   void initState() {
     super.initState();
     _initWebView();
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    _hasError.dispose();
+    super.dispose();
   }
 
   void _initWebView() {
@@ -76,25 +84,27 @@ class _AdminWebShellState extends State<AdminWebShell> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onProgress: (p) {
-            if (mounted) setState(() => _progress = p);
+            _progress.value = p;
           },
           onPageStarted: (_) {
-            if (mounted) {
-              setState(() {
-                _isLoading = true;
-                _hasError = false;
-              });
-            }
+            _hasError.value = false;
+            _progress.value = 10;
           },
           onPageFinished: (_) {
-            if (mounted) setState(() => _isLoading = false);
+            _progress.value = 100;
+            // فك أي قفل للتمرير العمودي ناتج عن overflow-x: hidden على html/body
+            _controller.runJavaScript(
+              "document.documentElement.style.overflowX='clip';"
+              "document.documentElement.style.overflowY='auto';"
+              "document.body.style.overflowX='clip';"
+              "document.body.style.overflowY='auto';"
+              "document.body.style.touchAction='pan-y';",
+            );
           },
           onWebResourceError: (err) {
-            if (err.isForMainFrame == true && mounted) {
-              setState(() {
-                _isLoading = false;
-                _hasError = true;
-              });
+            if (err.isForMainFrame == true) {
+              _progress.value = 100;
+              _hasError.value = true;
             }
           },
           onNavigationRequest: (request) {
@@ -116,6 +126,16 @@ class _AdminWebShellState extends State<AdminWebShell> {
       final androidCtrl = _controller.platform as AndroidWebViewController;
       androidCtrl.setOnShowFileSelector(_androidFilePicker);
       androidCtrl.setMediaPlaybackRequiresUserGesture(false);
+
+      // تفعيل Hybrid Composition لأداء سلس 60fps ومنع تجمّد اللمس والتمرير على أندرويد
+      _webView = WebViewWidget.fromPlatformCreationParams(
+        params: AndroidWebViewWidgetCreationParams(
+          controller: androidCtrl,
+          displayWithHybridComposition: true,
+        ),
+      );
+    } else {
+      _webView = WebViewWidget(controller: _controller);
     }
   }
 
@@ -187,67 +207,77 @@ class _AdminWebShellState extends State<AdminWebShell> {
         body: SafeArea(
           child: Stack(
             children: [
-              WebViewWidget(controller: _controller),
-              if (_isLoading && _progress < 100)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: LinearProgressIndicator(
-                    value: _progress > 0 ? _progress / 100.0 : null,
-                    minHeight: 3,
-                    color: const Color(0xFFF08010),
-                    backgroundColor: const Color(0xFF104080).withOpacity(0.15),
-                  ),
-                ),
-              if (_hasError)
-                Container(
-                  color: const Color(0xFFF4F6FA),
-                  padding: const EdgeInsets.all(24),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset('assets/logo.png', width: 76, height: 76),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'تعذر الاتصال بلوحة الإدارة',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF104080),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'تحقق من اتصال الإنترنت ثم اضغط إعادة المحاولة',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Color(0xFF64748B)),
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF08010),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 12,
+              // WebView ثابت لا يُعاد بناؤه أبداً أثناء التحميل لمنع التجمّد
+              _webView,
+              ValueListenableBuilder<int>(
+                valueListenable: _progress,
+                builder: (_, p, __) {
+                  if (p <= 0 || p >= 100) return const SizedBox.shrink();
+                  return Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: LinearProgressIndicator(
+                      value: p / 100.0,
+                      minHeight: 3,
+                      color: const Color(0xFFF08010),
+                      backgroundColor:
+                          const Color(0xFF104080).withOpacity(0.15),
+                    ),
+                  );
+                },
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: _hasError,
+                builder: (_, err, __) {
+                  if (!err) return const SizedBox.shrink();
+                  return Container(
+                    color: const Color(0xFFF4F6FA),
+                    padding: const EdgeInsets.all(24),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Image.asset('assets/logo.png', width: 76, height: 76),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'تعذر الاتصال بلوحة الإدارة',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF104080),
                             ),
                           ),
-                          onPressed: () {
-                            setState(() {
-                              _hasError = false;
-                              _isLoading = true;
-                            });
-                            _controller.reload();
-                          },
-                          icon: const Icon(Icons.refresh_rounded),
-                          label: const Text('إعادة المحاولة'),
-                        ),
-                      ],
+                          const SizedBox(height: 8),
+                          const Text(
+                            'تحقق من اتصال الإنترنت ثم اضغط إعادة المحاولة',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(0xFF64748B)),
+                          ),
+                          const SizedBox(height: 20),
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFF08010),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 12,
+                              ),
+                            ),
+                            onPressed: () {
+                              _hasError.value = false;
+                              _progress.value = 10;
+                              _controller.reload();
+                            },
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: const Text('إعادة المحاولة'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
+              ),
             ],
           ),
         ),
