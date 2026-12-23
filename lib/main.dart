@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+﻿import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,7 +24,7 @@ class LamasatAdminApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'إدارة لمسات',
+      title: 'ط¥ط¯ط§ط±ط© ظ„ظ…ط³ط§طھ',
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar', 'YE'),
       supportedLocales: const [Locale('ar', 'YE'), Locale('ar')],
@@ -56,8 +56,8 @@ class AdminWebShell extends StatefulWidget {
 
 class _AdminWebShellState extends State<AdminWebShell> {
   static const String _baseUrl = 'https://ibnalmukhtar.com';
-  // فتح مباشر على شاشة الإدارة (الطلبات) بدلاً من شاشة الدخول المتكررة
-  static const String _homeUrl = '$_baseUrl/orders.html';
+  // ظپطھط­ ظ…ط¨ط§ط´ط± ط¹ظ„ظ‰ ط´ط§ط´ط© ط§ظ„ط¥ط¯ط§ط±ط© (ط§ظ„ط·ظ„ط¨ط§طھ) ط¨ط¯ظ„ط§ظ‹ ظ…ظ† ط´ط§ط´ط© ط§ظ„ط¯ط®ظˆظ„ ط§ظ„ظ…طھظƒط±ط±ط©
+  static const String _homeUrl = '$_baseUrl/add_product.html';
 
   late final WebViewController _controller;
   late final Widget _webView;
@@ -92,7 +92,7 @@ class _AdminWebShellState extends State<AdminWebShell> {
           },
           onPageFinished: (_) {
             _progress.value = 100;
-            // فك أي قفل للتمرير العمودي ناتج عن overflow-x: hidden على html/body
+            // ظپظƒ ط£ظٹ ظ‚ظپظ„ ظ„ظ„طھظ…ط±ظٹط± ط§ظ„ط¹ظ…ظˆط¯ظٹ ظ†ط§طھط¬ ط¹ظ† overflow-x: hidden ط¹ظ„ظ‰ html/body
             _controller.runJavaScript(
               "document.documentElement.style.overflowX='clip';"
               "document.documentElement.style.overflowY='auto';"
@@ -127,7 +127,7 @@ class _AdminWebShellState extends State<AdminWebShell> {
       androidCtrl.setOnShowFileSelector(_androidFilePicker);
       androidCtrl.setMediaPlaybackRequiresUserGesture(false);
 
-      // تفعيل Hybrid Composition لأداء سلس 60fps ومنع تجمّد اللمس والتمرير على أندرويد
+      // طھظپط¹ظٹظ„ Hybrid Composition ظ„ط£ط¯ط§ط، ط³ظ„ط³ 60fps ظˆظ…ظ†ط¹ طھط¬ظ…ظ‘ط¯ ط§ظ„ظ„ظ…ط³ ظˆط§ظ„طھظ…ط±ظٹط± ط¹ظ„ظ‰ ط£ظ†ط¯ط±ظˆظٹط¯
       _webView = WebViewWidget.fromPlatformCreationParams(
         params: AndroidWebViewWidgetCreationParams(
           controller: androidCtrl,
@@ -170,14 +170,14 @@ class _AdminWebShellState extends State<AdminWebShell> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text(
-          'الخروج من تطبيق الإدارة',
+          'ط§ظ„ط®ط±ظˆط¬ ظ…ظ† طھط·ط¨ظٹظ‚ ط§ظ„ط¥ط¯ط§ط±ط©',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
         ),
-        content: const Text('هل تريد الخروج من لوحة إدارة لمسات منزلية؟'),
+        content: const Text('ظ‡ظ„ طھط±ظٹط¯ ط§ظ„ط®ط±ظˆط¬ ظ…ظ† ظ„ظˆط­ط© ط¥ط¯ط§ط±ط© ظ„ظ…ط³ط§طھ ظ…ظ†ط²ظ„ظٹط©طں'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('البقاء'),
+            child: const Text('ط§ظ„ط¨ظ‚ط§ط،'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -185,7 +185,7 @@ class _AdminWebShellState extends State<AdminWebShell> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('خروج'),
+            child: const Text('ط®ط±ظˆط¬'),
           ),
         ],
       ),
@@ -207,7 +207,7 @@ class _AdminWebShellState extends State<AdminWebShell> {
         body: SafeArea(
           child: Stack(
             children: [
-              // WebView ثابت لا يُعاد بناؤه أبداً أثناء التحميل لمنع التجمّد
+              // WebView ط«ط§ط¨طھ ظ„ط§ ظٹظڈط¹ط§ط¯ ط¨ظ†ط§ط¤ظ‡ ط£ط¨ط¯ط§ظ‹ ط£ط«ظ†ط§ط، ط§ظ„طھط­ظ…ظٹظ„ ظ„ظ…ظ†ط¹ ط§ظ„طھط¬ظ…ظ‘ط¯
               _webView,
               ValueListenableBuilder<int>(
                 valueListenable: _progress,
@@ -241,7 +241,7 @@ class _AdminWebShellState extends State<AdminWebShell> {
                           Image.asset('assets/logo.png', width: 76, height: 76),
                           const SizedBox(height: 16),
                           const Text(
-                            'تعذر الاتصال بلوحة الإدارة',
+                            'طھط¹ط°ط± ط§ظ„ط§طھطµط§ظ„ ط¨ظ„ظˆط­ط© ط§ظ„ط¥ط¯ط§ط±ط©',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
@@ -250,7 +250,7 @@ class _AdminWebShellState extends State<AdminWebShell> {
                           ),
                           const SizedBox(height: 8),
                           const Text(
-                            'تحقق من اتصال الإنترنت ثم اضغط إعادة المحاولة',
+                            'طھط­ظ‚ظ‚ ظ…ظ† ط§طھطµط§ظ„ ط§ظ„ط¥ظ†طھط±ظ†طھ ط«ظ… ط§ط¶ط؛ط· ط¥ط¹ط§ط¯ط© ط§ظ„ظ…ط­ط§ظˆظ„ط©',
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Color(0xFF64748B)),
                           ),
@@ -270,7 +270,7 @@ class _AdminWebShellState extends State<AdminWebShell> {
                               _controller.reload();
                             },
                             icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('إعادة المحاولة'),
+                            label: const Text('ط¥ط¹ط§ط¯ط© ط§ظ„ظ…ط­ط§ظˆظ„ط©'),
                           ),
                         ],
                       ),
@@ -285,3 +285,4 @@ class _AdminWebShellState extends State<AdminWebShell> {
     );
   }
 }
+
