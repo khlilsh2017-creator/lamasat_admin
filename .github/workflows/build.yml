@@ -50,12 +50,12 @@ jobs:
 
           if [ -d "assets/icons" ]; then
             mkdir -p android/app/src/main/res/mipmap-mdpi                      android/app/src/main/res/mipmap-hdpi                      android/app/src/main/res/mipmap-xhdpi                      android/app/src/main/res/mipmap-xxhdpi                      android/app/src/main/res/mipmap-xxxhdpi                      android/app/src/main/res/mipmap-anydpi-v26                      android/app/src/main/res/drawable-xxxhdpi                      android/app/src/main/res/values
-            cp assets/icons/ic_launcher_mdpi.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png || true
-            cp assets/icons/ic_launcher_hdpi.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png || true
-            cp assets/icons/ic_launcher_xhdpi.png android/app/src/main/res/mipmap-xhdpi/ic_launcher.png || true
-            cp assets/icons/ic_launcher_xxhdpi.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
-            cp assets/icons/ic_launcher_xxxhdpi.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
-            cp assets/icons/ic_launcher_foreground.png android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png || true
+            cp -f assets/icons/ic_launcher_48.png  android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+            cp -f assets/icons/ic_launcher_72.png  android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+            cp -f assets/icons/ic_launcher_96.png  android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+            cp -f assets/icons/ic_launcher_144.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+            cp -f assets/icons/ic_launcher_192.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            cp -f assets/icons/ic_launcher_foreground_432.png android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png
             cat << 'XMLEOF' > android/app/src/main/res/values/ic_launcher_background.xml
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
